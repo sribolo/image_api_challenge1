@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Processing App</title>
+</head>
+<body>
+    <h1>Processed Images</h1>
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('upload_page') }}">Upload Image</a> | 
+        <a href="{{ url_for('images_page') }}">All Images</a> | 
+        <a href="{{ url_for('stats_page') }}">Statistics</a>
+    </div>
+    <ul>
+        {% for img in images %}
+        <li>
+            <strong>{{ img['filename'] }}</strong> - Status: {{ img['status'] }}
+            {% if img['status'] == 'completed' %}
+                <br>Caption: {{ img['caption'] }}
+                <br><img src="/api/images/{{ img['id'] }}/thumbnails/small" alt="small thumbnail">
+                <img src="/api/images/{{ img['id'] }}/thumbnails/medium" alt="medium thumbnail">
+                <br><a href="/image/{{ img['id'] }}">View Details</a>
+            {% elif img['status'] == 'failed' %}
+                <br><span style="color:red;">Error: {{ img['error'] }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

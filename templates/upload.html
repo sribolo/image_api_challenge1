@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Image</title>
+</head>
+<body>
+    <h1>Upload an Image</h1>
+    <form action="{{ url_for('upload_page') }}" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*">
+        <input type="submit" value="Upload">
+    </form>
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('home') }}">Home</a> | 
+        <a href="{{ url_for('images_page') }}">All Images</a> | 
+        <a href="{{ url_for('stats_page') }}">Statistics</a>
+    </div>
+</body>
+</html>

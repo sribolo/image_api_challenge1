@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Demo - Image Processing</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .endpoint { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .method { background: #007bff; color: white; padding: 5px 10px; border-radius: 3px; font-weight: bold; }
+        .url { font-family: monospace; background: #e9ecef; padding: 5px; border-radius: 3px; }
+        .response { background: #f8f9fa; border: 1px solid #dee2e6; padding: 10px; border-radius: 3px; margin-top: 10px; }
+        pre { white-space: pre-wrap; }
+        .stats { display: flex; gap: 20px; flex-wrap: wrap; }
+        .stat-card { background: #e3f2fd; padding: 15px; border-radius: 5px; text-align: center; min-width: 120px; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #1976d2; }
+        .stat-label { font-size: 14px; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>Image Processing API Demo</h1>
+    <p><a href="/">← Back to Home</a> | <a href="/upload">Upload Image</a></p>
+
+    <h2>API Endpoints</h2>
+    
+    <div class="endpoint">
+        <span class="method">GET</span> <span class="url">/api/images</span>
+        <p>List all processed images</p>
+        <button onclick="testEndpoint('/api/images')">Test This Endpoint</button>
+        <div id="response-images" class="response" style="display:none;"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">GET</span> <span class="url">/api/stats</span>
+        <p>Get processing statistics</p>
+        <button onclick="testEndpoint('/api/stats')">Test This Endpoint</button>
+        <div id="response-stats" class="response" style="display:none;"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">GET</span> <span class="url">/api/images/{id}</span>
+        <p>Get specific image details</p>
+        <input type="text" id="imageId" placeholder="Enter image ID" style="width: 300px;">
+        <button onclick="testImageDetails()">Test This Endpoint</button>
+        <div id="response-image" class="response" style="display:none;"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">GET</span> <span class="url">/api/images/{id}/thumbnails/{size}</span>
+        <p>Get thumbnail images</p>
+        <input type="text" id="thumbnailId" placeholder="Enter image ID" style="width: 200px;">
+        <select id="thumbnailSize">
+            <option value="small">Small (128x128)</option>
+            <option value="medium">Medium (512x512)</option>
+        </select>
+        <button onclick="testThumbnail()">Test This Endpoint</button>
+        <div id="response-thumbnail" class="response" style="display:none;"></div>
+    </div>
+
+    <h2>Live Statistics</h2>
+    <div id="live-stats" class="stats">
+        <!-- Stats will be loaded here -->
+    </div>
+
+    <script>
+        function testEndpoint(endpoint) {
+            fetch(endpoint)
+                .then(response => response.json())
+                .then(data => {
+                    const responseDiv = document.getElementById('response-' + endpoint.split('/').pop());
+                    responseDiv.style.display = 'block';
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(error => {
+                    const responseDiv = document.getElementById('response-' + endpoint.split('/').pop());
+                    responseDiv.style.display = 'block';
+                    responseDiv.innerHTML = '<pre>Error: ' + error + '</pre>';
+                });
+        }
+
+        function testImageDetails() {
+            const imageId = document.getElementById('imageId').value;
+            if (!imageId) {
+                alert('Please enter an image ID');
+                return;
+            }
+            testEndpoint('/api/images/' + imageId);
+        }
+
+        function testThumbnail() {
+            const imageId = document.getElementById('thumbnailId').value;
+            const size = document.getElementById('thumbnailSize').value;
+            if (!imageId) {
+                alert('Please enter an image ID');
+                return;
+            }
+            const url = '/api/images/' + imageId + '/thumbnails/' + size;
+            const responseDiv = document.getElementById('response-thumbnail');
+            responseDiv.style.display = 'block';
+            responseDiv.innerHTML = '<img src="' + url + '" alt="Thumbnail" style="max-width: 200px;"><br><a href="' + url + '" target="_blank">Open full size</a>';
+        }
+
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    const statsDiv = document.getElementById('live-stats');
+                    statsDiv.innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-number">${data.total}</div>
+                            <div class="stat-label">Total Images</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.completed}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.failed}</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.processing}</div>
+                            <div class="stat-label">Processing</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.success_rate}%</div>
+                            <div class="stat-label">Success Rate</div>
+                        </div>
+                    `;
+                });
+        }
+
+        // Load stats on page load
+        loadStats();
+        setInterval(loadStats, 5000); // Refresh every 5 seconds
+    </script>
+</body>
+</html>
